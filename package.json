@@ -1,0 +1,11 @@
+{
+  "name": "bth15-schedule-dashboard",
+  "version": "1.1.0",
+  "description": "Operational Schedule Dashboard J&T Express Drop Point BTH15 Sungai Panas",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "googleapis": "^144.0.0"
+  }
+}

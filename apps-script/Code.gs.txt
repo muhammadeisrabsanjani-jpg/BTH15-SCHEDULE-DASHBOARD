@@ -1,0 +1,47 @@
+const CONFIG = {
+  sprinter: { name: 'sprinter', col: 5, tim: 'SPRINTER' },
+  processing: { name: 'tim proccesing', col: 5, tim: 'PROCESSING' }
+};
+const SHEET_HISTORY = 'HISTORY_OFF_DUTY';
+
+function onEdit(e) {
+  try {
+    if (!e || !e.range) return;
+    const sheet = e.range.getSheet();
+    const cfg = Object.values(CONFIG).find(c => c.name === sheet.getName());
+    if (!cfg) return;
+
+    const row = e.range.getRow();
+    const col = e.range.getColumn();
+    if (row < 2 || col !== cfg.col) return;
+
+    const newValue = String(e.value || '').trim().toUpperCase();
+    if (newValue !== 'ON DUTY' && newValue !== 'OFF DUTY') return;
+
+    const rowValues = sheet.getRange(row, 1, 1, 5).getValues()[0];
+    const kodeOrJam = String(rowValues[0] || '').trim();
+    const nama = cfg.tim === 'SPRINTER'
+      ? String(rowValues[2] || '').trim()
+      : String(rowValues[1] || '').trim();
+    if (!nama) return;
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const historySheet = ss.getSheetByName(SHEET_HISTORY) || ss.insertSheet(SHEET_HISTORY);
+    if (historySheet.getLastRow() === 0) {
+      historySheet.appendRow(['Tanggal', 'Tim', 'Nama', 'Kode / Jam', 'Status', 'Waktu Pencatatan']);
+    }
+
+    const now = new Date();
+    const tz = 'Asia/Jakarta';
+    historySheet.appendRow([
+      Utilities.formatDate(now, tz, 'yyyy-MM-dd'),
+      cfg.tim,
+      nama,
+      kodeOrJam,
+      newValue,
+      Utilities.formatDate(now, tz, 'yyyy-MM-dd HH:mm:ss')
+    ]);
+  } catch (err) {
+    Logger.log('Error onEdit: ' + err.message);
+  }
+}
