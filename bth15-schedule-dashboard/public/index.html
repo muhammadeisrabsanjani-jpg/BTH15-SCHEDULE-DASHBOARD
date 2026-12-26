@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTH15 Operation Schedule Dashboard | J&T Express</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <script src="js/export.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">J&T</div>
+      <div>
+        <div class="brand-sub">J&T EXPRESS • DROP POINT BTH15 SUNGAI PANAS</div>
+        <h1 class="brand-title">DAILY OPERATION SCHEDULE</h1>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="lastUpdate" class="sync-status">Memuat data...</span>
+      <button id="btnRefresh" class="btn btn-outline">↻ Refresh Manual</button>
+    </div>
+  </header>
+
+  <nav class="navbar">
+    <button class="nav-btn active" data-tab="dashboard">DASHBOARD</button>
+    <button class="nav-btn" data-tab="sprinter">JADWAL SPRINTER</button>
+    <button class="nav-btn" data-tab="processing">JADWAL PROCESSING</button>
+    <button class="nav-btn" data-tab="history">RIWAYAT OFF DUTY</button>
+    <button class="nav-btn" data-tab="export">EXPORT JADWAL</button>
+  </nav>
+
+  <main class="container">
+    <div id="errorBanner" class="error-banner hidden"></div>
+
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="date-strip">
+        <span id="todayLabel" class="date-text">-</span>
+        <span class="auto-badge">Auto-refresh 45 detik</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Sprinter</div>
+          <div id="kpiTotalSprinter" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-label">Sprinter ON DUTY</div>
+          <div id="kpiOnDuty" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-label">Sprinter OFF DUTY</div>
+          <div id="kpiOffDuty" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Processing</div>
+          <div id="kpiTotalProc" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card kpi-green">
+          <div class="kpi-label">Processing ON DUTY</div>
+          <div id="kpiProcScheduled" class="kpi-value">0</div>
+        </div>
+        <div class="kpi-card kpi-red">
+          <div class="kpi-label">Processing OFF DUTY</div>
+          <div id="kpiProcOff" class="kpi-value">0</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h2>Ringkasan Status Hari Ini</h2>
+        <p class="muted">Semua perubahan jadwal Sprinter maupun Processing cukup dilakukan melalui Google Sheets (kolom Status Hari Ini).</p>
+      </div>
+    </section>
+
+    <section id="tab-sprinter" class="tab-panel">
+      <div class="section-header">
+        <h2>A. SPRINTER ON DUTY</h2>
+        <span id="badgeOnDutyCount" class="pill pill-green">0</span>
+      </div>
+      <div id="sprinterOnDutyGrid" class="area-grid"></div>
+
+      <div class="section-header mt-lg">
+        <h2>B. SPRINTER OFF DUTY</h2>
+        <span id="badgeOffDutyCount" class="pill pill-red">0</span>
+      </div>
+      <div id="sprinterOffDutyGrid" class="area-grid"></div>
+    </section>
+
+    <section id="tab-processing" class="tab-panel">
+      <div class="section-header">
+        <h2>A. PROCESSING ON DUTY</h2>
+        <span id="badgeProcOnCount" class="pill pill-green">0 Personel</span>
+      </div>
+      <div id="processingOnGrid" class="shift-grid"></div>
+
+      <div class="section-header mt-lg">
+        <h2>B. PROCESSING OFF DUTY</h2>
+        <span id="badgeProcOffCount" class="pill pill-red">0 Personel</span>
+      </div>
+      <div id="processingOffGrid" class="shift-grid"></div>
+    </section>
+
+    <section id="tab-history" class="tab-panel">
+      <div class="panel-card">
+        <div class="section-header">
+          <h2>RIWAYAT OFF DUTY & PERUBAHAN (30 HARI TERAKHIR)</h2>
+        </div>
+        <div class="filter-bar">
+          <select id="filterTim">
+            <option value="">Semua Tim</option>
+            <option value="SPRINTER">SPRINTER</option>
+            <option value="PROCESSING">PROCESSING</option>
+          </select>
+          <input type="text" id="filterNama" placeholder="Cari nama personel..." />
+          <input type="date" id="filterTanggal" />
+          <select id="filterKode"><option value="">Semua Kode / Jam</option></select>
+          <select id="filterStatus">
+            <option value="">Semua Status</option>
+            <option value="OFF DUTY">OFF DUTY</option>
+            <option value="ON DUTY">ON DUTY</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Tim</th>
+                <th>Nama</th>
+                <th>Kode / Jam</th>
+                <th>Status</th>
+                <th>Waktu Pencatatan</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr><td colspan="6" class="muted center">Memuat riwayat...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-export" class="tab-panel">
+      <div class="panel-card">
+        <h2>Export Pengumuman Resmi (HD ≥ 3000px)</h2>
+        <p class="muted">Pilih jenis jadwal yang ingin diunduh untuk WhatsApp Group atau cetak pengumuman operasional.</p>
+        <div class="export-controls">
+          <select id="exportType">
+            <option value="lengkap">C. Jadwal Lengkap (Sprinter + Processing)</option>
+            <option value="sprinter">A. Jadwal Sprinter (ON & OFF DUTY)</option>
+            <option value="processing">B. Jadwal Processing (ON & OFF DUTY)</option>
+          </select>
+          <button id="btnExportJpg" class="btn btn-primary">EXPORT JPG HD</button>
+          <button id="btnExportPng" class="btn btn-dark">EXPORT PNG HD</button>
+          <button id="btnDownload" class="btn btn-outline">DOWNLOAD JADWAL</button>
+          <button id="btnPrint" class="btn btn-outline">PRINT</button>
+        </div>
+        <div id="exportStatus" class="sync-status mt-sm"></div>
+      </div>
+
+      <div class="export-preview-wrap">
+        <div id="exportCanvas" class="export-sheet"></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
